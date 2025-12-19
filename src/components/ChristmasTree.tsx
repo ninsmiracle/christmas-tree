@@ -1,5 +1,6 @@
-import React, { useRef, useLayoutEffect, useState } from 'react';
+import React, { useRef, useLayoutEffect, useState, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { Text } from '@react-three/drei';
 import * as THREE from 'three';
 import { useStore } from '../store';
 
@@ -7,6 +8,12 @@ const NUM_LEAVES = 8000;
 const NUM_DECOR_ICOS = 1000;
 const NUM_DECOR_CUBES = 1000;
 const NUM_RIBBON = 2000;
+
+// Good words list
+const GOOD_WORDS = [
+  "Merry Xmas", "Happy New Year", "Joy", "圣诞快乐", 
+  "Love", "Hope", "发财", "暴富", "2026", "变美"
+];
 
 interface ParticleData {
   treePos: THREE.Vector3;
@@ -45,6 +52,95 @@ const getSpiralPoint = (t: number, height: number, radiusBase: number, turns: nu
   const offsetZ = (Math.random() - 0.5) * spread;
 
   return new THREE.Vector3(x + offsetX, y - height / 2 + offsetY, z + offsetZ);
+};
+
+// Component for Floating Words
+const FloatingWords = ({ mode }: { mode: 'TREE' | 'EXPLODE' }) => {
+  const words = useMemo(() => {
+    return GOOD_WORDS.map((word, i) => {
+      // Random position in a sphere/cloud
+      const phi = Math.acos(-1 + (2 * i) / GOOD_WORDS.length);
+      const theta = Math.sqrt(GOOD_WORDS.length * Math.PI) * phi;
+      
+      // Use a deterministic pseudo-random based on index to satisfy linter
+      const pseudoRandom = (seed: number) => {
+          const x = Math.sin(seed) * 10000;
+          return x - Math.floor(x);
+      };
+
+      const r = 12 + pseudoRandom(i) * 8; // Radius 12-20
+      
+      return {
+        text: word,
+        position: new THREE.Vector3(
+          r * Math.cos(theta) * Math.sin(phi),
+          (pseudoRandom(i + 1) - 0.5) * 10, // Vertical spread
+          r * Math.sin(theta) * Math.sin(phi)
+        ),
+        rotation: new THREE.Euler(
+          (pseudoRandom(i + 2) - 0.5) * 0.5,
+          (pseudoRandom(i + 3) - 0.5) * 0.5,
+          (pseudoRandom(i + 4) - 0.5) * 0.2
+        ),
+        scale: 0.8 + pseudoRandom(i + 5) * 0.5
+      };
+    });
+  }, []);
+
+  const groupRef = useRef<THREE.Group>(null);
+
+  useFrame((state) => {
+    if (groupRef.current) {
+        // Subtle floating animation
+        groupRef.current.children.forEach((child, i) => {
+            child.position.y += Math.sin(state.clock.elapsedTime + i) * 0.005;
+        });
+        
+        // Visibility transition based on mode
+        const targetScale = mode === 'EXPLODE' ? 1 : 0;
+        
+        groupRef.current.children.forEach((child) => {
+             // Scale transition
+             child.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.05);
+             
+             // Opacity transition (via uniform if accessible, or just via scale effectively hiding it)
+             // Since we use custom material on Text, standard material opacity might work if referenced correctly.
+             // But managing 10 materials is fine.
+             // Let's rely on scale -> 0 to hide them effectively.
+        });
+    }
+  });
+
+  return (
+    <group ref={groupRef}>
+      {words.map((w, i) => (
+        <Text
+          key={i}
+          position={w.position}
+          rotation={w.rotation}
+          scale={mode === 'EXPLODE' ? w.scale : 0}
+          font="/fonts/SourceHanSansCN-Regular.otf"
+          fontSize={2}
+          color="#ffccff"
+          anchorX="center"
+          anchorY="middle"
+          fillOpacity={mode === 'EXPLODE' ? 0.9 : 0}
+          strokeWidth={0.02}
+          strokeColor="#ffffff"
+        >
+          {w.text}
+          <meshStandardMaterial 
+             attach="material" 
+             emissive="#ff0066" 
+             emissiveIntensity={2} 
+             toneMapped={false}
+             transparent
+             opacity={mode === 'EXPLODE' ? 1 : 0}
+          />
+        </Text>
+      ))}
+    </group>
+  );
 };
 
 export const ChristmasTree: React.FC = () => {
@@ -349,6 +445,9 @@ export const ChristmasTree: React.FC = () => {
             <pointsMaterial size={0.2} color="white" transparent opacity={0.8} />
          </points>
       </group>
+
+      {/* Floating Words */}
+      <FloatingWords mode={mode} />
     </group>
   );
 };
