@@ -292,12 +292,47 @@ export const ChristmasTree: React.FC = () => {
             );
             dummy.updateMatrix();
             ref.current.setMatrixAt(i, dummy.matrix);
+            
+            // Edge dimming in EXPLODE state
+            // Only apply when t > 0.3 (transitioning to or in EXPLODE)
+            if (t > 0.3 && d.color) {
+                // Calculate distance from center (in XY plane for portrait orientation)
+                const distFromCenter = Math.sqrt(
+                    currentPos.x * currentPos.x + 
+                    currentPos.y * currentPos.y
+                );
+                
+                // EDGE DIMMING THRESHOLD: Start dimming at distance 12, fully dark at 18
+                // Adjust these values to control the dimming zone width
+                const dimStart = 12;
+                const dimEnd = 18;
+                
+                let dimFactor = 1.0;
+                if (distFromCenter > dimStart) {
+                    dimFactor = 1.0 - Math.min(1.0, (distFromCenter - dimStart) / (dimEnd - dimStart));
+                    // Smooth falloff curve
+                    dimFactor = dimFactor * dimFactor; // Quadratic easing
+                }
+                
+                // Apply dimming by darkening the color
+                const dimmedColor = d.color.clone().multiplyScalar(dimFactor);
+                ref.current.setColorAt(i, dimmedColor);
+            } else if (d.color) {
+                // Reset to original color when in TREE state
+                ref.current.setColorAt(i, d.color);
+            }
         }
         ref.current.instanceMatrix.needsUpdate = true;
+        if (ref.current.instanceColor) {
+            ref.current.instanceColor.needsUpdate = true;
+        }
     };
 
+    // eslint-disable-next-line react-hooks/immutability
     updateMesh(leavesRef, leafData, NUM_LEAVES, 0.2);
+    // eslint-disable-next-line react-hooks/immutability
     updateMesh(decorIcoRef, decorIcoData, NUM_DECOR_ICOS, 0.5);
+    // eslint-disable-next-line react-hooks/immutability
     updateMesh(decorCubeRef, decorCubeData, NUM_DECOR_CUBES, 0.5);
     
     // Ribbon Logic (UpdateMesh for Ribbon)
