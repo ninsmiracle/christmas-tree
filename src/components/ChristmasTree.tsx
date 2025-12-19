@@ -9,6 +9,15 @@ const NUM_DECOR_ICOS = 1000;
 const NUM_DECOR_CUBES = 1000;
 const NUM_RIBBON = 2000;
 
+// ===== EXPLODE RANGE SETTINGS =====
+// These values control how far particles fly when in EXPLODE state.
+// Increase these values to make particles spread further.
+// Decrease to keep them closer to center.
+const EXPLODE_RANGE_LEAVES = 15;      // Range for pink leaves (original: 20)
+const EXPLODE_RANGE_DECORATIONS = 18; // Range for white decorations (original: 25)
+const EXPLODE_RANGE_RIBBON = 22;      // Range for ribbon particles (original: 30)
+// ==================================
+
 // Good words list
 const GOOD_WORDS = [
   "Merry Xmas", "Happy New Year", "Joy", "圣诞快乐", 
@@ -174,7 +183,12 @@ export const ChristmasTree: React.FC = () => {
     const temp: ParticleData[] = [];
     for (let i = 0; i < NUM_LEAVES; i++) {
       const treePos = getRandomConePoint(10, 3.5);
-      const explodePos = new THREE.Vector3((Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20);
+      // EXPLODE position: controlled by EXPLODE_RANGE_LEAVES constant
+      const explodePos = new THREE.Vector3(
+        (Math.random() - 0.5) * EXPLODE_RANGE_LEAVES, 
+        (Math.random() - 0.5) * EXPLODE_RANGE_LEAVES, 
+        (Math.random() - 0.5) * EXPLODE_RANGE_LEAVES
+      );
       const scale = Math.random() * 0.08 + 0.02; // Smaller leaves
       const color = new THREE.Color(Math.random() > 0.5 ? '#FFB7C5' : '#FF69B4');
       temp.push({ treePos, explodePos, scale, color });
@@ -192,7 +206,12 @@ export const ChristmasTree: React.FC = () => {
       const z = (r + 0.2) * Math.sin(theta);
       
       const treePos = new THREE.Vector3(x, y - 5, z);
-      const explodePos = new THREE.Vector3((Math.random() - 0.5) * 25, (Math.random() - 0.5) * 25, (Math.random() - 0.5) * 25);
+      // EXPLODE position: controlled by EXPLODE_RANGE_DECORATIONS constant
+      const explodePos = new THREE.Vector3(
+        (Math.random() - 0.5) * EXPLODE_RANGE_DECORATIONS, 
+        (Math.random() - 0.5) * EXPLODE_RANGE_DECORATIONS, 
+        (Math.random() - 0.5) * EXPLODE_RANGE_DECORATIONS
+      );
       const scale = Math.random() * 0.12 + 0.05; // Smaller decorations
       const color = new THREE.Color(Math.random() > 0.7 ? '#E6E6FA' : '#FFFFFF');
       temp.push({ treePos, explodePos, scale, color });
@@ -210,7 +229,12 @@ export const ChristmasTree: React.FC = () => {
       const z = (r + 0.3) * Math.sin(theta);
       
       const treePos = new THREE.Vector3(x, y - 5, z);
-      const explodePos = new THREE.Vector3((Math.random() - 0.5) * 25, (Math.random() - 0.5) * 25, (Math.random() - 0.5) * 25);
+      // EXPLODE position: controlled by EXPLODE_RANGE_DECORATIONS constant
+      const explodePos = new THREE.Vector3(
+        (Math.random() - 0.5) * EXPLODE_RANGE_DECORATIONS, 
+        (Math.random() - 0.5) * EXPLODE_RANGE_DECORATIONS, 
+        (Math.random() - 0.5) * EXPLODE_RANGE_DECORATIONS
+      );
       const scale = Math.random() * 0.1 + 0.05; // Smaller cubes
       const color = new THREE.Color(Math.random() > 0.5 ? '#E6E6FA' : '#FFFFFF');
       temp.push({ treePos, explodePos, scale, color });
@@ -225,7 +249,12 @@ export const ChristmasTree: React.FC = () => {
       // RIBBON ADJUSTMENT:
       // Increased radiusBase from 3.8 to 4.5 to increase gap from tree.
       const treePos = getSpiralPoint(t, 10, 4.5, 3.5); 
-      const explodePos = new THREE.Vector3((Math.random() - 0.5) * 30, (Math.random() - 0.5) * 30, (Math.random() - 0.5) * 30);
+      // EXPLODE position: controlled by EXPLODE_RANGE_RIBBON constant
+      const explodePos = new THREE.Vector3(
+        (Math.random() - 0.5) * EXPLODE_RANGE_RIBBON, 
+        (Math.random() - 0.5) * EXPLODE_RANGE_RIBBON, 
+        (Math.random() - 0.5) * EXPLODE_RANGE_RIBBON
+      );
       const scale = Math.random() * 0.05 + 0.01; // Smaller ribbon particles
       temp.push({ treePos, explodePos, scale });
     }
@@ -304,7 +333,7 @@ export const ChristmasTree: React.FC = () => {
                 
                 // EDGE DIMMING THRESHOLD: Start dimming at distance 12, fully dark at 18
                 // Adjust these values to control the dimming zone width
-                const dimStart = 12;
+                const dimStart = 6;
                 const dimEnd = 18;
                 
                 let dimFactor = 1.0;
