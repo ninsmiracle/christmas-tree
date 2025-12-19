@@ -13,9 +13,9 @@ const NUM_RIBBON = 2000;
 // These values control how far particles fly when in EXPLODE state.
 // Increase these values to make particles spread further.
 // Decrease to keep them closer to center.
-const EXPLODE_RANGE_LEAVES = 15;      // Range for pink leaves (original: 20)
-const EXPLODE_RANGE_DECORATIONS = 18; // Range for white decorations (original: 25)
-const EXPLODE_RANGE_RIBBON = 22;      // Range for ribbon particles (original: 30)
+const EXPLODE_RANGE_LEAVES = 12;      // Range for pink leaves (original: 20)
+const EXPLODE_RANGE_DECORATIONS = 15; // Range for white decorations (original: 25)
+const EXPLODE_RANGE_RIBBON = 18;      // Range for ribbon particles (original: 30)
 // ==================================
 
 // Good words list
@@ -333,14 +333,20 @@ export const ChristmasTree: React.FC = () => {
                 
                 // EDGE DIMMING THRESHOLD: Start dimming at distance 12, fully dark at 18
                 // Adjust these values to control the dimming zone width
-                const dimStart = 6;
+                const dimStart = 10;
                 const dimEnd = 18;
+                
+                // DIMMING CURVE POWER: Controls how fast brightness drops off
+                // 1 = linear, 2 = quadratic (smooth), 3 = cubic (faster), 4+ = very aggressive
+                // Higher values = faster darkening towards edges
+                // 下降亮度的速度，越大越快
+                const dimmingPower = 3.5; // Increased from 2 for faster falloff
                 
                 let dimFactor = 1.0;
                 if (distFromCenter > dimStart) {
                     dimFactor = 1.0 - Math.min(1.0, (distFromCenter - dimStart) / (dimEnd - dimStart));
-                    // Smooth falloff curve
-                    dimFactor = dimFactor * dimFactor; // Quadratic easing
+                    // Apply power curve for non-linear falloff
+                    dimFactor = Math.pow(dimFactor, dimmingPower);
                 }
                 
                 // Apply dimming by darkening the color
