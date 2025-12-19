@@ -59,8 +59,18 @@ export const ChristmasTree: React.FC = () => {
   const tRef = useRef(0);
   
   // Ribbon Animation Refs
-  const ribbonProgressRef = useRef(0); // 0 to 1
+  const ribbonProgressRef = useRef(gestureMode ? 0 : 1); // Start invisible in gesture mode
   const lastHandDetectedTimeRef = useRef(0);
+
+  // Reset ribbon when entering/exiting gesture mode
+  useLayoutEffect(() => {
+     if (gestureMode) {
+         ribbonProgressRef.current = 0;
+         lastHandDetectedTimeRef.current = 0;
+     } else {
+         ribbonProgressRef.current = 1;
+     }
+  }, [gestureMode]);
 
   // --- Data Generation ---
   // Using useState initializer for lazy one-time generation
@@ -206,11 +216,16 @@ export const ChristmasTree: React.FC = () => {
             lastHandDetectedTimeRef.current = state.clock.elapsedTime;
         } else {
             // Check delay
-            const timeSinceLastDetection = state.clock.elapsedTime - lastHandDetectedTimeRef.current;
-            if (timeSinceLastDetection > 10) {
+            // If hand was never detected yet (start of session), stay at 0
+            if (lastHandDetectedTimeRef.current === 0) {
                 targetRibbonProgress = 0;
             } else {
-                targetRibbonProgress = 1; // Keep visible during 10s wait
+                const timeSinceLastDetection = state.clock.elapsedTime - lastHandDetectedTimeRef.current;
+                if (timeSinceLastDetection > 10) {
+                    targetRibbonProgress = 0;
+                } else {
+                    targetRibbonProgress = 1; // Keep visible during 10s wait
+                }
             }
         }
     } else {
