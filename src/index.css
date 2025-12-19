@@ -1,0 +1,25 @@
+/* Removed Google Fonts to prevent blocking in restricted network environments */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #050103;
+  overflow: hidden;
+  user-select: none;
+  font-family: 'Times New Roman', serif;
+}
+
+canvas {
+  touch-action: none;
+}
+
+.hand-cursor {
+  pointer-events: none;
+  z-index: 9999;
+  mix-blend-mode: screen;
+}
+
