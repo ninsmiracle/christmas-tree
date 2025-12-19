@@ -195,7 +195,7 @@ export const GestureController: React.FC = () => {
         />
         
         {/* Hidden processing video */}
-        <div className="fixed bottom-6 right-6 w-32 h-24 z-30 overflow-hidden rounded-lg border border-white/20 bg-black rotate-y-180 transform scale-x-[-1]">
+        <div className="fixed bottom-3 right-3 sm:bottom-6 sm:right-6 w-24 h-18 sm:w-32 sm:h-24 z-30 overflow-hidden rounded-lg border border-white/20 bg-black rotate-y-180 transform scale-x-[-1]">
              <video 
                 ref={videoRef}
                 autoPlay

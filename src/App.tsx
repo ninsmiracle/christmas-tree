@@ -67,12 +67,15 @@ const Scene = () => {
       <OrbitControls 
         enablePan={false} 
         enableZoom={true} 
-        minDistance={10} 
-        maxDistance={40}
-        // Auto-rotate if not in gesture mode manipulation? 
-        // The requirements say "tree in any state should keep slow self-rotation".
-        // This is handled in ChristmasTree component manually to combine with gesture speed.
+        minDistance={15} 
+        maxDistance={35}
         enableRotate={true}
+        maxPolarAngle={Math.PI / 1.5}
+        minPolarAngle={Math.PI / 4}
+        touches={{
+          ONE: 2, // Touch rotate
+          TWO: 0  // Touch zoom
+        }}
       />
       
       {/* Background Audio - Placeholder URL */}
@@ -91,9 +94,9 @@ function App() {
       
       <Canvas
         shadows
-        camera={{ position: [0, 0, 25], fov: 45 }}
-        dpr={[1, 2]} // Optimization for varying pixel ratios
-        gl={{ antialias: false }} // Post-processing handles AA usually, or explicit multisampling
+        camera={{ position: [0, 2, 22], fov: 50 }}
+        dpr={[1, 2]}
+        gl={{ antialias: false }}
       >
         <Suspense fallback={null}>
            <Scene />
