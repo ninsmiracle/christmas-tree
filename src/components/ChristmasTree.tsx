@@ -27,17 +27,28 @@ const getRandomConePoint = (height: number, radiusBase: number) => {
 };
 
 // Helper to generate spiral point
+// PARAMETERS FOR RIBBON:
+// radiusBase: Base radius of the spiral at the bottom. Increase this to move ribbon further from tree.
+// turns: Number of times the ribbon wraps around the tree.
 const getSpiralPoint = (t: number, height: number, radiusBase: number, turns: number) => {
   const y = t * height; // t is 0 to 1
   const currentRadius = (radiusBase * (1 - t)) + 0.5; // Tapering
   const angle = t * Math.PI * 2 * turns;
   const x = currentRadius * Math.cos(angle);
   const z = currentRadius * Math.sin(angle);
-  return new THREE.Vector3(x, y - height / 2, z);
+  
+  // Add some randomness to make the ribbon "wider" (thicker band)
+  // WIDTH ADJUSTMENT: Change the 0.3 multiplier to make ribbon wider/thinner
+  const spread = 0.3; 
+  const offsetX = (Math.random() - 0.5) * spread;
+  const offsetY = (Math.random() - 0.5) * spread;
+  const offsetZ = (Math.random() - 0.5) * spread;
+
+  return new THREE.Vector3(x + offsetX, y - height / 2 + offsetY, z + offsetZ);
 };
 
 export const ChristmasTree: React.FC = () => {
-  const { mode, rotationSpeed } = useStore();
+  const { mode, rotationSpeed, gestureMode, isHandDetected } = useStore();
   
   const leavesRef = useRef<THREE.InstancedMesh>(null);
   const decorIcoRef = useRef<THREE.InstancedMesh>(null);
@@ -46,6 +57,10 @@ export const ChristmasTree: React.FC = () => {
   const starRef = useRef<THREE.Group>(null);
   const groupRef = useRef<THREE.Group>(null);
   const tRef = useRef(0);
+  
+  // Ribbon Animation Refs
+  const ribbonProgressRef = useRef(0); // 0 to 1
+  const lastHandDetectedTimeRef = useRef(0);
 
   // --- Data Generation ---
   // Using useState initializer for lazy one-time generation
@@ -101,7 +116,9 @@ export const ChristmasTree: React.FC = () => {
     const temp: ParticleData[] = [];
     for (let i = 0; i < NUM_RIBBON; i++) {
       const t = i / NUM_RIBBON;
-      const treePos = getSpiralPoint(t, 10, 3.8, 3.5);
+      // RIBBON ADJUSTMENT:
+      // Increased radiusBase from 3.8 to 4.5 to increase gap from tree.
+      const treePos = getSpiralPoint(t, 10, 4.5, 3.5); 
       const explodePos = new THREE.Vector3((Math.random() - 0.5) * 30, (Math.random() - 0.5) * 30, (Math.random() - 0.5) * 30);
       const scale = Math.random() * 0.05 + 0.01; // Smaller ribbon particles
       temp.push({ treePos, explodePos, scale });
@@ -176,7 +193,70 @@ export const ChristmasTree: React.FC = () => {
     updateMesh(leavesRef, leafData, NUM_LEAVES, 0.2);
     updateMesh(decorIcoRef, decorIcoData, NUM_DECOR_ICOS, 0.5);
     updateMesh(decorCubeRef, decorCubeData, NUM_DECOR_CUBES, 0.5);
-    updateMesh(ribbonRef, ribbonData, NUM_RIBBON, 1.0);
+    
+    // Ribbon Logic (UpdateMesh for Ribbon)
+    // We handle ribbon separately to implement the growing animation
+    
+    // Determine target progress based on gesture mode and hand detection
+    let targetRibbonProgress = 1;
+    
+    if (gestureMode) {
+        if (isHandDetected) {
+            targetRibbonProgress = 1;
+            lastHandDetectedTimeRef.current = state.clock.elapsedTime;
+        } else {
+            // Check delay
+            const timeSinceLastDetection = state.clock.elapsedTime - lastHandDetectedTimeRef.current;
+            if (timeSinceLastDetection > 10) {
+                targetRibbonProgress = 0;
+            } else {
+                targetRibbonProgress = 1; // Keep visible during 10s wait
+            }
+        }
+    } else {
+        // Normal mode (click interaction), ribbon always full
+        targetRibbonProgress = 1;
+    }
+
+    // Lerp ribbon progress
+    // If appearing, go faster. If disappearing, go slower.
+    const ribbonSpeed = targetRibbonProgress > ribbonProgressRef.current ? 0.5 : 0.2;
+    ribbonProgressRef.current = THREE.MathUtils.lerp(ribbonProgressRef.current, targetRibbonProgress, delta * ribbonSpeed);
+
+    if (ribbonRef.current) {
+        const progress = ribbonProgressRef.current;
+        for (let i = 0; i < NUM_RIBBON; i++) {
+             // i goes from 0 to NUM_RIBBON-1. 
+             // Normalized i: 0 (bottom) to 1 (top).
+             // If normalized i > progress, scale = 0.
+             const normalizedIndex = i / NUM_RIBBON;
+             
+             const d = ribbonData[i];
+             const currentPos = new THREE.Vector3().lerpVectors(d.treePos, d.explodePos, t);
+             dummy.position.copy(currentPos);
+             
+             // Scale logic for growth
+             let scale = d.scale;
+             if (gestureMode) {
+                 if (normalizedIndex > progress) {
+                     scale = 0;
+                 } else {
+                     // Smooth tip of growth
+                     const distToTip = progress - normalizedIndex;
+                     if (distToTip < 0.1) {
+                         scale = d.scale * (distToTip / 0.1);
+                     }
+                 }
+             }
+
+             dummy.scale.setScalar(scale);
+             dummy.rotation.set(0, state.clock.elapsedTime, 0);
+             dummy.updateMatrix();
+             ribbonRef.current.setMatrixAt(i, dummy.matrix);
+        }
+        ribbonRef.current.instanceMatrix.needsUpdate = true;
+    }
+
     
     // Update Star
     if (starRef.current) {

@@ -1,5 +1,5 @@
 import { Canvas } from '@react-three/fiber';
-import { Environment, ContactShadows, SpotLight, OrbitControls, Html } from '@react-three/drei';
+import { ContactShadows, SpotLight, OrbitControls, Html } from '@react-three/drei';
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
 import { Overlay } from './components/Overlay';
 import { ChristmasTree } from './components/ChristmasTree';

@@ -28,7 +28,7 @@ const isHandFist = (landmarks: NormalizedLandmark[]) => {
 };
 
 export const GestureController: React.FC = () => {
-  const { gestureMode, setMode, setRotationSpeed } = useStore();
+  const { gestureMode, setMode, setRotationSpeed, setHandDetected } = useStore();
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [handLandmarker, setHandLandmarker] = useState<HandLandmarker | null>(null);
@@ -83,6 +83,7 @@ export const GestureController: React.FC = () => {
         const result: HandLandmarkerResult = handLandmarker.detectForVideo(videoRef.current, startTimeMs);
 
         if (result.landmarks && result.landmarks.length > 0) {
+            setHandDetected(true);
             const landmarks = result.landmarks[0];
             
             // 1. Update Cursor (Index finger tip: 8)
@@ -116,6 +117,7 @@ export const GestureController: React.FC = () => {
             }
 
         } else {
+            setHandDetected(false);
             if (cursorRef.current) cursorRef.current.style.opacity = '0';
             setRotationSpeed(0); // Stop rotation if no hand
         }
@@ -146,7 +148,7 @@ export const GestureController: React.FC = () => {
         }
         cancelAnimationFrame(requestRef.current);
     };
-  }, [gestureMode, handLandmarker, setMode, setRotationSpeed]);
+  }, [gestureMode, handLandmarker, setMode, setRotationSpeed, setHandDetected]);
 
   if (!gestureMode) return null;
 
