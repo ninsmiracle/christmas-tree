@@ -13,9 +13,9 @@ const NUM_RIBBON = 2000;
 // These values control how far particles fly when in EXPLODE state.
 // Increase these values to make particles spread further.
 // Decrease to keep them closer to center.
-const EXPLODE_RANGE_LEAVES = 12;      // Range for pink leaves (original: 20)
-const EXPLODE_RANGE_DECORATIONS = 15; // Range for white decorations (original: 25)
-const EXPLODE_RANGE_RIBBON = 18;      // Range for ribbon particles (original: 30)
+const EXPLODE_RANGE_LEAVES = 20;      // Range for pink leaves (original: 20)
+const EXPLODE_RANGE_DECORATIONS = 25; // Range for white decorations (original: 25)
+const EXPLODE_RANGE_RIBBON = 30;      // Range for ribbon particles (original: 30)
 // ==================================
 
 // Good words list
